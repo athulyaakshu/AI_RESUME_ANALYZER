@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer — Smart ATS Review, Career Coach &amp; Job Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-aura" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="m9 15 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AI Resume Analyzer</h1>
+          <p>Deep ATS diagnostics, AI Career Coach &amp; smart job matching</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnViewPrompt" class="btn btn-ghost" type="button">View AI Prompt</button>
+        <button id="btnSample" class="btn btn-secondary" type="button">Try Sample Resume</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vibrant Guided Strip -->
+  <section class="container hero-strip" aria-label="How it works">
+    <div class="hero-copy">
+      <span class="hero-pill">AI Career Intelligence</span>
+      <h2>Upgrade your resume &amp; unlock <span class="text-gradient">best-fit jobs</span></h2>
+    </div>
+    <div class="steps-mini">
+      <div class="step-chip"><span class="step-num step-1">1</span> Upload PDF / DOCX or paste</div>
+      <div class="step-chip"><span class="step-num step-2">2</span> Deep AI audit &amp; rewrites</div>
+      <div class="step-chip"><span class="step-num step-3">3</span> Matched jobs &amp; AI coach</div>
+    </div>
+  </section>
+
+  <main class="container main-grid">
+    <!-- Left / Clean, Balanced Input Form (not overcoloured) -->
+    <section class="card input-panel" aria-label="Resume Input">
+      <div class="panel-header">
+        <h2>Your Resume</h2>
+        <div class="mode-tabs" role="tablist">
+          <button id="tabUpload" class="tab-btn active" type="button" role="tab" aria-selected="true">Upload File</button>
+          <button id="tabPaste" class="tab-btn" type="button" role="tab" aria-selected="false">Paste Text</button>
+        </div>
+      </div>
+
+      <form id="analyzeForm">
+        <!-- File Upload Mode -->
+        <div id="panelUpload" class="mode-pane">
+          <label id="dropZone" class="drop-zone" for="resumeFile">
+            <input id="resumeFile" name="file" type="file" accept=".pdf,.docx,.txt,.md" hidden />
+            <div class="drop-icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop your resume here or <span class="link-text">browse files</span></p>
+            <p class="drop-sub">PDF, DOCX, TXT, or MD &bull; up to 8 MB</p>
+          </label>
+          <div id="filePill" class="file-pill hidden">
+            <span id="fileNameLabel"></span>
+            <button id="clearFileBtn" type="button" class="pill-remove" aria-label="Remove file">&times;</button>
+          </div>
+        </div>
+
+        <!-- Paste Mode -->
+        <div id="panelPaste" class="mode-pane hidden">
+          <label class="field-label" for="resumeText">Resume Text</label>
+          <textarea
+            id="resumeText"
+            name="resume_text"
+            rows="10"
+            placeholder="Paste your full resume here (Summary, Skills, Experience, Projects, Education)..."
+          ></textarea>
+        </div>
+
+        <!-- Optional Targeting -->
+        <div class="field-group">
+          <label class="field-label" for="targetRole">Target Job Role <span class="muted">(optional)</span></label>
+          <input
+            id="targetRole"
+            name="target_role"
+            type="text"
+            placeholder="e.g. AI / Machine Learning Engineer"
+          />
+          <div class="role-presets" aria-label="Quick role suggestions">
+            <button type="button" class="preset-chip" data-role="AI / Machine Learning Engineer">AI / ML Engineer</button>
+            <button type="button" class="preset-chip" data-role="Full-Stack Software Engineer">Full-Stack Dev</button>
+            <button type="button" class="preset-chip" data-role="Data Analyst / Business Intelligence Analyst">Data Analyst</button>
+            <button type="button" class="preset-chip" data-role="DevOps / Cloud Engineer">DevOps Engineer</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jobDescription">Target Job Description <span class="muted">(optional — keyword gap check)</span></label>
+          <textarea
+            id="jobDescription"
+            name="job_description"
+            rows="3"
+            placeholder="Paste a job posting to check missing skills &amp; keywords..."
+          ></textarea>
+        </div>
+
+        <!-- AI Engine Settings -->
+        <details class="engine-details">
+          <summary>AI Engine Settings <span class="muted">(Optional Gemini / OpenAI key)</span></summary>
+          <div class="engine-grid">
+            <div class="field-group">
+              <label class="field-label" for="providerSelect">Analyzer Engine</label>
+              <select id="providerSelect" name="provider">
+                <option value="auto" selected>Auto (Built-in + Env Key if set)</option>
+                <option value="local">Built-in Instant Analyzer (No API Key)</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="openai">OpenAI API</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="apiKeyInput">API Key <span class="muted">(optional, per-request only)</span></label>
+              <input
+                id="apiKeyInput"
+                name="api_key"
+                type="password"
+                placeholder="Paste Gemini (AIza...) or OpenAI (sk-...) key"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </details>
+
+        <div id="errorBox" class="alert-error hidden" role="alert"></div>
+
+        <button id="analyzeBtn" class="btn btn-primary btn-full" type="submit">
+          <span class="btn-label">Analyze Resume &amp; Match Jobs</span>
+          <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right / Vibrant Results Panel -->
+    <section id="resultsSection" class="results-panel" aria-label="Analysis Results">
+      <!-- Empty State -->
+      <div id="emptyState" class="card empty-state">
+        <div class="empty-illustration" aria-hidden="true">
+          <div class="illus-card">
+            <span class="illus-dot"></span>
+            <span class="illus-line w-70"></span>
+            <span class="illus-line w-45"></span>
+          </div>
+          <div class="illus-badge">96% Fit</div>
+        </div>
+        <h2>See what recruiters &amp; ATS systems see</h2>
+        <p class="empty-lead">
+          Upload your resume or click <strong>Try Sample Resume</strong> for deep AI diagnostics, career coaching, and job matching.
+        </p>
+        <div class="empty-features">
+          <div class="empty-feat">
+            <span class="feat-icon feat-indigo">ATS+</span>
+            <div>
+              <strong>Deep Resume Check</strong>
+              <p>Detects weak verbs, clichés, red flags, and missing impact metrics.</p>
+            </div>
+          </div>
+          <div class="empty-feat">
+            <span class="feat-icon feat-emerald">JOBS</span>
+            <div>
+              <strong>Smart Job Finder</strong>
+              <p>Readiness tiers, tailored pitches, interview topics &amp; live job links.</p>
+            </div>
+          </div>
+          <div class="empty-feat">
+            <span class="feat-icon feat-violet">AI</span>
+            <div>
+              <strong>AI Career Coach</strong>
+              <p>Ask follow-ups for LinkedIn headlines, recruiter notes &amp; roadmaps.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="card loading-state hidden">
+        <div class="spinner" aria-hidden="true"></div>
+        <h3>Running Deep AI Resume Check...</h3>
+        <p>Scoring ATS structure, detecting clichés, mapping career gaps, and ranking suitable jobs.</p>
+      </div>
+
+      <!-- Results Dashboard -->
+      <div id="resultsDashboard" class="hidden">
+        <!-- Vibrant Score Header Card -->
+        <div class="card score-card animate-in">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="50%" stop-color="#06b6d4"/>
+                  <stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle id="scoreRingFill" class="ring-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="score-center">
+              <span id="overallScoreValue" class="score-num">0</span>
+              <span class="score-max">/100</span>
+            </div>
+          </div>
+
+          <div class="score-meta">
+            <div class="badges-row">
+              <span id="atsVerdictBadge" class="badge badge-info">Competitive</span>
+              <span id="levelBadge" class="badge badge-violet">Mid-Level</span>
+              <span id="engineBadge" class="badge badge-subtle">Engine: local</span>
+            </div>
+            <p id="candidateSummary" class="summary-text"></p>
+            <p id="engineNote" class="muted small-note hidden"></p>
+
+            <div class="kpi-strip">
+              <div class="kpi-pill kpi-indigo">
+                <span class="kpi-label">Skills</span>
+                <strong id="kpiSkills">0</strong>
+              </div>
+              <div class="kpi-pill kpi-rose">
+                <span class="kpi-label">Fixes</span>
+                <strong id="kpiImprovements">0</strong>
+              </div>
+              <div class="kpi-pill kpi-emerald">
+                <span class="kpi-label">Top Job Match</span>
+                <strong id="kpiTopMatch">0%</strong>
+              </div>
+              <div class="kpi-pill kpi-cyan">
+                <span class="kpi-label">Quantified</span>
+                <strong id="kpiQuantified">0%</strong>
+              </div>
+            </div>
+
+            <div class="export-row">
+              <button id="btnDownloadJson" class="btn btn-ghost btn-sm" type="button">Export JSON</button>
+              <button id="btnPrintReport" class="btn btn-ghost btn-sm" type="button">Print / Save PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Navigation Tabs -->
+        <div class="result-tabs" role="tablist">
+          <button class="res-tab active" data-target="tabImprovements" type="button">What to Improve</button>
+          <button class="res-tab" data-target="tabJobs" type="button">Suitable Jobs</button>
+          <button class="res-tab" data-target="tabBreakdown" type="button">Score &amp; Roadmap</button>
+          <button class="res-tab" data-target="tabCoach" type="button">AI Career Coach</button>
+        </div>
+
+        <!-- Tab 1: Improvements & Deep Diagnostics -->
+        <div id="tabImprovements" class="res-pane animate-in">
+          <!-- Strongest Signals vs Red Flags -->
+          <div class="signals-grid">
+            <div class="card signal-card signal-good">
+              <div class="signal-head">
+                <span class="signal-dot dot-emerald"></span>
+                <h3>Strongest Signals</h3>
+              </div>
+              <ul id="strongestSignalsList" class="signal-list"></ul>
+            </div>
+            <div class="card signal-card signal-warn">
+              <div class="signal-head">
+                <span class="signal-dot dot-rose"></span>
+                <h3>Recruiter Red Flags</h3>
+              </div>
+              <ul id="redFlagsList" class="signal-list"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Priority Improvements</h3>
+              <span id="improvementCount" class="count-pill">0 items</span>
+            </div>
+            <div id="improvementsList" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Before &amp; After Bullet Rewrites</h3>
+              <span class="muted small-note">Click Copy to reuse directly</span>
+            </div>
+            <div id="rewritesList" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Recommended Keywords to Add</h3>
+              <span class="muted small-note">Based on target JD or top-matched jobs</span>
+            </div>
+            <div id="missingKeywordsList" class="chips-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Suitable Jobs -->
+        <div id="tabJobs" class="res-pane hidden animate-in">
+          <div class="card">
+            <div class="section-head jobs-head">
+              <div>
+                <h3>Best-Fit Jobs for Your Resume</h3>
+                <span class="muted small-note">Filter by readiness tier or target any job directly</span>
+              </div>
+              <div class="job-filters" role="group" aria-label="Filter jobs by readiness">
+                <button class="filter-chip active" data-tier="ALL" type="button">All Roles</button>
+                <button class="filter-chip" data-tier="Ready Now" type="button">Ready Now (80%+)</button>
+                <button class="filter-chip" data-tier="Strong Contender" type="button">Strong Contender</button>
+                <button class="filter-chip" data-tier="Stretch Role" type="button">Stretch</button>
+              </div>
+            </div>
+            <div id="jobsList" class="jobs-grid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Score, Roadmap & Skills -->
+        <div id="tabBreakdown" class="res-pane hidden animate-in">
+          <div class="card">
+            <div class="section-head">
+              <h3>3-Step AI Career Roadmap</h3>
+              <span class="badge badge-indigo">Highest Impact Next</span>
+            </div>
+            <div id="roadmapList" class="roadmap-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3>5-Dimension ATS Breakdown</h3>
+            <div id="dimensionsList" class="dimensions-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Detected Skills (<span id="skillsCount">0</span>)</h3>
+            <div id="detectedSkillsList" class="chips-wrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>Resume Section Checklist</h3>
+            <div id="sectionChecklist" class="checklist-grid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Interactive AI Career Coach -->
+        <div id="tabCoach" class="res-pane hidden animate-in">
+          <div class="card coach-card">
+            <div class="section-head">
+              <div>
+                <h3>AI Career Coach</h3>
+                <span class="muted small-note">Ask tailored questions grounded in your analyzed resume</span>
+              </div>
+              <span class="badge badge-violet">Interactive AI</span>
+            </div>
+
+            <div class="coach-prompts">
+              <button class="coach-quick" type="button" data-q="How do I push my ATS score above 85+?">Push score 85+</button>
+              <button class="coach-quick" type="button" data-q="Write a LinkedIn headline and 2-line summary for me">LinkedIn headline</button>
+              <button class="coach-quick" type="button" data-q="Which 2 skills should I learn next?">Next skills to learn</button>
+              <button class="coach-quick" type="button" data-q="Draft a short cold message to a recruiter">Recruiter outreach note</button>
+              <button class="coach-quick" type="button" data-q="What interview topics should I prepare for my top role?">Interview prep</button>
+            </div>
+
+            <form id="coachForm" class="coach-form">
+              <input
+                id="coachQuestionInput"
+                type="text"
+                placeholder="Ask anything about your resume, missing skills, or job strategy..."
+              />
+              <button id="coachSendBtn" class="btn btn-primary" type="submit">Ask Coach</button>
+            </form>
+
+            <div id="coachResponses" class="coach-thread">
+              <div class="coach-placeholder">
+                Click a quick prompt above or type your own question to get personalized guidance based on your resume.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI Prompt Modal -->
+  <div id="promptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="promptModalTitle">AI Resume Analyzer Prompt</h2>
+        <button id="closePromptModal" class="pill-remove" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <p class="muted">Copy and use this exact prompt with Gemini, ChatGPT, or our API to analyze resumes and match jobs.</p>
+      <label class="field-label">System Prompt</label>
+      <pre id="systemPromptPre" class="code-box"></pre>
+      <label class="field-label">User Prompt Template</label>
+      <pre id="userPromptPre" class="code-box"></pre>
+      <div class="modal-foot">
+        <button id="copyPromptBtn" class="btn btn-primary" type="button">Copy Full Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
